@@ -79,6 +79,69 @@ nav button.on{background:var(--lime);color:var(--green)}
 .stat div:nth-child(2){background:var(--pink);transform:rotate(2deg)}
 .stat b{display:block;font-weight:900;font-stretch:125%;font-size:40px;line-height:1}
 .stat span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+
+:focus{outline:none}
+:focus-visible{outline:5px solid var(--pink);outline-offset:4px}
+.hero.sm h1{font-size:clamp(34px,9.5vw,74px)}
+.step{width:54px;height:54px;border-radius:50%;border:2px solid var(--cream);background:transparent;color:var(--cream);font-weight:900;font-size:15px;cursor:pointer;flex:none}
+.tvonly{display:none!important}
+/* ===== TELE / pantalla horizontal ===== */
+@media (min-width:900px) and (orientation:landscape){
+  body{padding-bottom:0}
+  .tvonly{display:block!important}
+  .wrap{max-width:none;padding:3vh 3vw}
+  .topbar{font-size:1vw;padding:0 .6vw 2vh}
+  nav{top:2vh;bottom:auto;left:auto;right:16vw;width:30vw;max-width:none;border-width:.3vw;padding:.4vw}
+  nav button{font-size:1vw;padding:1.1vh .4vw}
+  .tag{font-size:1vw}
+  #v-hoy.on{display:grid;grid-template-columns:40vw 1fr;gap:3vw;align-items:stretch}
+  #v-hoy .hero{min-height:84vh;margin:0;padding:5vh 3vw;border-radius:3vw;display:flex;flex-direction:column;justify-content:center}
+  h1{font-size:6.2vw;margin:2vh 0 3vh}
+  .oval{font-size:2.3vw;padding:1.2vh 2vw 1.6vh;align-self:flex-start;border-width:.35vw}
+  .hero .small{font-size:1.35vw;max-width:70%;margin-top:3vh}
+  .stamp{width:15vw;height:15vw;right:-2vw;bottom:-2.4vw}
+  .col{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  h2{font-size:1.25vw;margin:2.6vh .4vw 1.4vh}
+  .chips{gap:1vw}
+  .chip{font-size:1.45vw;padding:1.7vh 1.8vw;border-width:.2vw}
+  .btn{font-size:1.7vw;padding:2.6vh;margin-top:3vh;border-width:.35vw}
+  .small{font-size:1.2vw}
+  #v-hoy.hasplan .opts{display:none}
+  #plan{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 1.2vw;align-content:center}
+  #plan h2,#plan .wide2{grid-column:1/-1}
+  #plan h2{margin-top:0}
+  #plan .row{margin:0;padding:1.3vh 1vw;gap:1vw}
+  .row b{font-size:1.35vw}.row span{font-size:1.05vw}
+  .row .num{font-size:1.1vw;padding:.8vh .8vw;min-width:3.2vw;border-radius:.6vw}
+  .icon{width:3.2vw;height:3.2vw;font-size:1.4vw}
+  #plan .btn{margin-top:1vh}
+  .hero.sm{padding:3vh 3vw;border-radius:2.4vw;margin-bottom:2vh}
+  .hero.sm h1{font-size:4.4vw;margin:.6vh 0 0}
+  .hero.sm .stamp{width:10vw;height:10vw;right:2vw;bottom:-3vw}
+  #eqlist,#hist{display:grid;grid-template-columns:1fr 1fr;gap:0 3vw}
+  .row{padding:1.6vh .4vw}
+  .inp{font-size:1.2vw;padding:1.1vh 1vw;width:9vw;border-radius:1vw}
+  .sw{width:4.4vw;height:2.5vw}.sw:after{width:1.7vw;height:1.7vw;top:.2vw;left:.25vw}.sw:checked:after{left:2.1vw}
+  #player{padding:4vh 4vw}
+  .x{font-size:1.1vw;padding:1vh 1.4vw}
+  .bar{height:1.4vh;margin-top:2vh}
+  .mid{max-width:none}
+  .mid.hasref{display:grid;grid-template-columns:46vw 1fr;gap:0 3vw;align-content:center}
+  .mid.hasref .ref{grid-row:1/span 6;max-height:62vh;height:62vh;margin:0;border-radius:2.4vw;border-width:.4vw}
+  .mid>.tag{font-size:1.2vw;padding:.9vh 1.2vw;border-width:.3vw}
+  .pt{font-size:4.6vw;margin:2vh 0 1vh}
+  .big{font-size:30vh}
+  .sub{font-size:3.2vw}
+  .cue{font-size:1.6vw;margin-top:1.4vh}
+  .coach{max-width:none;font-size:1.6vw;padding:2vh 1.8vw;border-radius:2vw;border-width:.35vw;min-height:0;margin-top:2vh}
+  .acts{max-width:none;display:flex;flex-direction:row-reverse;gap:1.2vw}
+  .acts>*{flex:1}.acts>.two{flex:1.2;gap:1.2vw}
+  #player .btn{margin-top:2vh}
+  #player .inp{width:10vw;font-size:2.2vw}
+  .step{width:4.6vw;height:4.6vw;font-size:1.3vw}
+  .stat div{border-radius:2.4vw;padding:3vh 2vw;border-width:.35vw}
+  .stat b{font-size:7vw}.stat span{font-size:1.1vw}
+}
 </style>
 </head>
 <body>
@@ -86,21 +149,22 @@ nav button.on{background:var(--lime);color:var(--green)}
   <div class="topbar"><span>Coach Casa //</span><span id="today"></span></div>
   <section class="view on" id="v-hoy">
     <div class="hero"><div class="tag">Gimnasio de casa</div><h1>Entreno<br>de hoy</h1><span class="oval">serie por serie</span><div id="sug" class="small"></div><svg class="stamp" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="#DDF45B" stroke="#fff" stroke-width="4"/><defs><path id="cp" d="M66,66 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text font-family="Archivo,sans-serif" font-weight="800" font-size="12.5" letter-spacing="2" fill="#0F3B2C"><textPath href="#cp" textLength="282" lengthAdjust="spacing">COACH CASA · SERIE POR SERIE · HOY ·</textPath></text><g fill="#0F3B2C" transform="translate(66 66)"><rect x="-5" y="-20" width="10" height="40" rx="5"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(60)"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(120)"/></g></svg></div>
+    <div class="col"><div class="opts">
     <h2>Objetivo</h2><div class="chips" id="c-goal"></div>
     <h2>Enfoque</h2><div class="chips" id="c-focus"></div>
     <h2>Tiempo</h2><div class="chips" id="c-mins"></div>
     <button class="btn" id="gen">Armar rutina</button>
-    <div id="plan"></div>
+    </div><div id="plan"></div></div>
   </section>
 
   <section class="view" id="v-eq">
-    <div class="hero"><div class="tag">Inventario</div><h1>Tu<br>equipo</h1><svg class="stamp" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="#DDF45B" stroke="#fff" stroke-width="4"/><defs><path id="cp" d="M66,66 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text font-family="Archivo,sans-serif" font-weight="800" font-size="12.5" letter-spacing="2" fill="#0F3B2C"><textPath href="#cp" textLength="282" lengthAdjust="spacing">COACH CASA · SERIE POR SERIE · HOY ·</textPath></text><g fill="#0F3B2C" transform="translate(66 66)"><rect x="-5" y="-20" width="10" height="40" rx="5"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(60)"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(120)"/></g></svg></div>
+    <div class="hero sm"><div class="tag">Inventario</div><h1>Tu equipo</h1><svg class="stamp" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="#DDF45B" stroke="#fff" stroke-width="4"/><defs><path id="cp" d="M66,66 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text font-family="Archivo,sans-serif" font-weight="800" font-size="12.5" letter-spacing="2" fill="#0F3B2C"><textPath href="#cp" textLength="282" lengthAdjust="spacing">COACH CASA · SERIE POR SERIE · HOY ·</textPath></text><g fill="#0F3B2C" transform="translate(66 66)"><rect x="-5" y="-20" width="10" height="40" rx="5"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(60)"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(120)"/></g></svg></div>
     <p class="small">Lo saqué de tus fotos. Apaga lo que no quieras usar y anota los pesos reales: las rutinas solo usan lo que esté encendido.</p>
     <div id="eqlist"></div>
   </section>
 
   <section class="view" id="v-his">
-    <div class="hero"><div class="tag">Registro</div><h1>Histo-<br>rial</h1><svg class="stamp" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="#DDF45B" stroke="#fff" stroke-width="4"/><defs><path id="cp" d="M66,66 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text font-family="Archivo,sans-serif" font-weight="800" font-size="12.5" letter-spacing="2" fill="#0F3B2C"><textPath href="#cp" textLength="282" lengthAdjust="spacing">COACH CASA · SERIE POR SERIE · HOY ·</textPath></text><g fill="#0F3B2C" transform="translate(66 66)"><rect x="-5" y="-20" width="10" height="40" rx="5"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(60)"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(120)"/></g></svg></div>
+    <div class="hero sm"><div class="tag">Registro</div><h1>Historial</h1><svg class="stamp" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="64" fill="#DDF45B" stroke="#fff" stroke-width="4"/><defs><path id="cp" d="M66,66 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text font-family="Archivo,sans-serif" font-weight="800" font-size="12.5" letter-spacing="2" fill="#0F3B2C"><textPath href="#cp" textLength="282" lengthAdjust="spacing">COACH CASA · SERIE POR SERIE · HOY ·</textPath></text><g fill="#0F3B2C" transform="translate(66 66)"><rect x="-5" y="-20" width="10" height="40" rx="5"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(60)"/><rect x="-5" y="-20" width="10" height="40" rx="5" transform="rotate(120)"/></g></svg></div>
     <div id="hist"></div>
   </section>
 
@@ -264,6 +328,22 @@ try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(S
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let plan=null;
 
+
+/* ---- control remoto / teclado: flechas mueven el foco, OK activa ---- */
+let kb=false;
+document.addEventListener('keydown',e=>{
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;kb=true;
+  const a=document.activeElement,inP=$('#player').classList.contains('on'),root=inP?$('#player'):document.body;
+  if(a&&a.tagName==='INPUT'&&a.type!=='checkbox'&&d[1]===0&&a.value)return;
+  const els=[...root.querySelectorAll('button,input')].filter(x=>x.offsetParent!==null&&(inP||!x.closest('#player')));
+  e.preventDefault();
+  if(!a||!els.includes(a)){els[0]&&els[0].focus();return}
+  const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
+  for(const x of els){if(x===a)continue;const q=x.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,
+    al=dx*d[0]+dy*d[1],ac=Math.abs(dx*d[1])+Math.abs(dy*d[0]);if(al<=4)continue;const sc=al+ac*2.5;if(sc<bs){bs=sc;best=x}}
+  if(best){best.focus();best.scrollIntoView({block:'nearest'})}
+});
+
 /* navegación */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
@@ -285,6 +365,7 @@ function renderHoy(){
 }
 $('#gen').onclick=()=>{plan=generate(S,S.eq);renderPlan()};
 function renderPlan(){
+  $('#v-hoy').classList.toggle('hasplan',!!plan);
   if(!plan){$('#plan').innerHTML='';return}
   let n=0;
   $('#plan').innerHTML=`<h2>Tu rutina · ${plan.mins} min</h2>`+plan.steps.map((s,i)=>{
@@ -292,9 +373,10 @@ function renderPlan(){
       return `<div class="row"><div class="num">››</div><div class="grow"><b>${fin?'Cierre: 6 intervalos de 30 s fuerte / 30 s suave':esc(s.title)}</b><span>${fin?'6 min':Math.round(s.secs/60)+' min'}</span></div></div>`}
     n++; const l=S.log[s.ex.id];
     return `<div class="row"><div class="num">${String(n).padStart(2,"0")}</div><div class="grow"><b>${esc(s.ex.n)}</b><span>${s.sets} × ${esc(s.reps)} · descanso ${s.rest} s${l?' · última vez '+esc(l.w)+' lb':''}</span></div><button class="icon" data-i="${i}" title="Cambiar ejercicio">↻</button></div>`;
-  }).join('')+`<button class="btn" id="go">Empezar</button><button class="btn ghost" id="regen">Otra rutina</button>`;
+  }).join('')+`<button class="btn wide2" id="go">Empezar</button><button class="btn ghost" id="regen">Otra rutina</button><button class="btn ghost tvonly" id="back">Cambiar opciones</button>`;
   $('#plan').querySelectorAll('.icon').forEach(b=>b.onclick=()=>{swap(plan,+b.dataset.i,S.eq);renderPlan()});
-  $('#go').onclick=startPlayer; $('#regen').onclick=()=>$('#gen').onclick();
+  $('#go').onclick=startPlayer; $('#regen').onclick=()=>$('#gen').onclick();$('#back').onclick=()=>{plan=null;renderPlan();$('#gen').focus()};
+  if(kb)$('#go').focus();
 }
 
 /* equipo */
@@ -356,19 +438,23 @@ function draw(){
     $('#a1').onclick=()=>{if(P.phase==='ready'){P.phase='run';if(s.intro)cue('go','fuerte');else sfx('start');draw()}else next()};
   }else if(P.phase==='work'){
     const l=S.log[s.ex.id],r=REF[s.ex.id];
+    mid.classList.toggle('hasref',!!r);
     mid.innerHTML=(r?`<video class="ref" src="${r}" autoplay loop muted playsinline></video>`:'')+`<div class="tag">Serie ${P.set} de ${s.sets}</div><div class="pt">${esc(s.ex.n)}</div><div class="sub">${esc(s.reps)} repeticiones</div><div class="cue">${esc(s.ex.cue)}</div>`+
-      (s.ex.bw?'':`<div style="margin-top:18px;display:flex;align-items:center;gap:10px"><input class="inp" id="wt" type="number" inputmode="decimal" placeholder="lb" value="${l?esc(l.w):''}"><span class="cue" style="margin:0">${l?'Última vez: '+esc(l.w)+' lb. Si te salieron todas, sube un poco.':'Elige un peso con el que te sobren 2 repeticiones. Anótalo y lo recuerdo.'}</span></div>`);
+      (s.ex.bw?'':`<div style="margin-top:18px;display:flex;align-items:center;gap:10px"><button class="step" id="wm">−5</button><input class="inp" id="wt" type="number" inputmode="decimal" placeholder="lb" value="${l?esc(l.w):''}"><button class="step" id="wp">+5</button><span class="cue" style="margin:0">${l?'Última vez: '+esc(l.w)+' lb. Si te salieron todas, sube un poco.':'Elige un peso con el que te sobren 2 repeticiones. Anótalo y lo recuerdo.'}</span></div>`);
     acts.innerHTML='<div class="two"><button class="btn ghost" id="a3">Repetir técnica</button><button class="btn ghost" id="a2">Saltar</button></div><button class="btn lime" id="a1">Serie hecha</button>';
     $('#a1').onclick=()=>{const w=$('#wt');if(w&&w.value){S.log[s.ex.id]={w:w.value,t:Date.now()};save()}
       P.sets++;P.phase='rest';P.t=s.rest;const more=P.set<s.sets;
       text(more?'Bien. Descansa '+s.rest+' segundos.':'Ejercicio terminado. Descansa '+s.rest+' segundos.');cue('done',more?'descansa':'exfin');draw()};
     $('#a2').onclick=next;$('#a3').onclick=()=>cue(null,s.ex.id);
+    if($('#wt')){const st=d=>{const w=$('#wt');w.value=Math.max(0,(+w.value||0)+d)};$('#wm').onclick=()=>st(-5);$('#wp').onclick=()=>st(5)}
   }else{
     const nx=P.set<s.sets?'Serie '+(P.set+1)+' de '+s.sets+' · '+s.ex.n:(plan.steps[P.i+1]?'Sigue: '+(plan.steps[P.i+1].ex?plan.steps[P.i+1].ex.n:plan.steps[P.i+1].title):'');
     mid.innerHTML=`<div class="tag">Descanso</div><div class="big" id="clock">${mm(P.t)}</div><div class="sub">${esc(nx)}</div>`;
     acts.innerHTML='<div class="two"><button class="btn ghost" id="a2">+20 s</button><button class="btn lime" id="a1">Ya estoy listo</button></div>';
     $('#a1').onclick=endRest;$('#a2').onclick=()=>{P.t+=20;$('#clock').textContent=mm(P.t)};
   }
+  if(s.kind!=='sets'||P.phase!=='work')mid.classList.remove('hasref');
+  if(kb&&$('#a1'))$('#a1').focus();
 }
 function endRest(){
   const s=step();
