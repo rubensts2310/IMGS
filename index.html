@@ -338,7 +338,7 @@ document.addEventListener('keydown',e=>{
   if(a&&a.tagName==='INPUT'&&a.type!=='checkbox'&&d[1]===0&&a.value)return;
   const els=[...root.querySelectorAll('button,input')].filter(x=>x.offsetParent!==null&&(inP||!x.closest('#player')));
   e.preventDefault();
-  if(!a||!els.includes(a)){els[0]&&els[0].focus();return}
+  if(!a||!els.includes(a)){const f=['#a1','#go','#gen'].map(s=>$(s)).find(x=>x&&els.includes(x))||els[0];f&&f.focus();return}
   const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
   for(const x of els){if(x===a)continue;const q=x.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,
     al=dx*d[0]+dy*d[1],ac=Math.abs(dx*d[1])+Math.abs(dy*d[0]);if(al<=4)continue;const sc=al+ac*2.5;if(sc<bs){bs=sc;best=x}}
