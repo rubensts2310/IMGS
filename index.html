@@ -96,7 +96,7 @@ nav button.on{background:var(--lime);color:var(--green)}
   .tag{font-size:1vw}
   #v-hoy.on{display:grid;grid-template-columns:40vw 1fr;gap:3vw;align-items:stretch}
   #v-hoy .hero{min-height:84vh;margin:0;padding:5vh 3vw;border-radius:3vw;display:flex;flex-direction:column;justify-content:center}
-  h1{font-size:6.2vw;margin:2vh 0 3vh}
+  h1{font-size:4.9vw;margin:2vh 0 3vh}
   .oval{font-size:2.3vw;padding:1.2vh 2vw 1.6vh;align-self:flex-start;border-width:.35vw}
   .hero .small{font-size:1.35vw;max-width:70%;margin-top:3vh}
   .stamp{width:15vw;height:15vw;right:-2vw;bottom:-2.4vw}
@@ -110,7 +110,8 @@ nav button.on{background:var(--lime);color:var(--green)}
   #plan{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 1.2vw;align-content:center}
   #plan h2,#plan .wide2{grid-column:1/-1}
   #plan h2{margin-top:0}
-  #plan .row{margin:0;padding:1.3vh 1vw;gap:1vw}
+  .lanes{grid-column:1/-1;columns:2;column-gap:1.2vw}
+  #plan .row{margin:0 0 1.2vh;padding:1.3vh 1vw;gap:1vw;break-inside:avoid}
   .row b{font-size:1.35vw}.row span{font-size:1.05vw}
   .row .num{font-size:1.1vw;padding:.8vh .8vw;min-width:3.2vw;border-radius:.6vw}
   .icon{width:3.2vw;height:3.2vw;font-size:1.4vw}
@@ -368,12 +369,12 @@ function renderPlan(){
   $('#v-hoy').classList.toggle('hasplan',!!plan);
   if(!plan){$('#plan').innerHTML='';return}
   let n=0;
-  $('#plan').innerHTML=`<h2>Tu rutina · ${plan.mins} min</h2>`+plan.steps.map((s,i)=>{
+  $('#plan').innerHTML=`<h2>Tu rutina · ${plan.mins} min</h2><div class="lanes">`+plan.steps.map((s,i)=>{
     if(s.kind==='timed'){ if(s.auto)return''; const fin=/^Cierre/.test(s.title);
       return `<div class="row"><div class="num">››</div><div class="grow"><b>${fin?'Cierre: 6 intervalos de 30 s fuerte / 30 s suave':esc(s.title)}</b><span>${fin?'6 min':Math.round(s.secs/60)+' min'}</span></div></div>`}
     n++; const l=S.log[s.ex.id];
     return `<div class="row"><div class="num">${String(n).padStart(2,"0")}</div><div class="grow"><b>${esc(s.ex.n)}</b><span>${s.sets} × ${esc(s.reps)} · descanso ${s.rest} s${l?' · última vez '+esc(l.w)+' lb':''}</span></div><button class="icon" data-i="${i}" title="Cambiar ejercicio">↻</button></div>`;
-  }).join('')+`<button class="btn wide2" id="go">Empezar</button><button class="btn ghost" id="regen">Otra rutina</button><button class="btn ghost tvonly" id="back">Cambiar opciones</button>`;
+  }).join('')+`</div><button class="btn wide2" id="go">Empezar</button><button class="btn ghost" id="regen">Otra rutina</button><button class="btn ghost tvonly" id="back">Cambiar opciones</button>`;
   $('#plan').querySelectorAll('.icon').forEach(b=>b.onclick=()=>{swap(plan,+b.dataset.i,S.eq);renderPlan()});
   $('#go').onclick=startPlayer; $('#regen').onclick=()=>$('#gen').onclick();$('#back').onclick=()=>{plan=null;renderPlan();$('#gen').focus()};
   if(kb)$('#go').focus();
