@@ -360,7 +360,7 @@ if(typeof document!=='undefined'){(function(){
 const $=s=>document.querySelector(s),KEY='coach_casa_v1',AUD='audio/';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* Referencias animadas por ejercicio: id -> archivo de video. Se llena cuando estén aprobadas. */
-const REF={gob:'ref/gob.mp4',pbm:'ref/pbm.mp4',rdl:'ref/rdl.mp4'};
+const REF={ape:'ref/ape.mp4',bal:'ref/bal.jpg',bul:'ref/bul.mp4',bur:'ref/bur.mp4',crp:'ref/crp.mp4',cuz:'ref/cuz.mp4',dbg:'ref/dbg.mp4',elp:'ref/elp.mp4',ext:'ref/ext.mp4',fac:'ref/fac.mp4',far:'ref/far.mp4',fem:'ref/fem.mp4',fon:'ref/fon.mp4',frz:'ref/frz.mp4',gob:'ref/gob.mp4',hip:'ref/hip.mp4',jac:'ref/jac.mp4',jal:'ref/jal.mp4',lag:'ref/lag.mp4',lat:'ref/lat.mp4',lpl:'ref/lpl.jpg',mar:'ref/mar.mp4',mcl:'ref/mcl.mp4',pal:'ref/pal.mp4',pbb:'ref/pbb.mp4',pbm:'ref/pbm.mp4',pin:'ref/pin.mp4',pla:'ref/pla.jpg',pmi:'ref/pmi.mp4',pul:'ref/pul.mp4',rdl:'ref/rdl.mp4',rem:'ref/rem.mp4',rez:'ref/rez.mp4',rpb:'ref/rpb.mp4',rsp:'ref/rsp.mp4',rus:'ref/rus.mp4',sqb:'ref/sqb.mp4',sqw:'ref/sqw.mp4',stp:'ref/stp.mp4',sup:'ref/sup.mp4',swi:'ref/swi.mp4',tal:'ref/tal.mp4',trp:'ref/trp.mp4',zan:'ref/zan.mp4'};
 let S={eq:{},w:{db:'20, 25'},goal:'fuerza',focus:'full',mins:45,voice:true,wt:'',log:{},hist:[]};
 EQ.forEach(e=>S.eq[e.k]=true);
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(S,j)}catch(e){}
