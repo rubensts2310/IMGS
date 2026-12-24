@@ -59,7 +59,7 @@ nav button.on{background:var(--lime);color:var(--green)}
 #player .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #player .tag{color:var(--lime)}
 .bar{height:10px;background:var(--deep);margin:12px 0 0;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);width:0;border-radius:999px}
-.ref{width:100%;max-height:34vh;object-fit:cover;background:var(--cream);display:block;margin-bottom:14px;border-radius:26px;border:4px solid var(--white)}
+  .ref{width:100%;max-height:34vh;object-fit:contain;background:#F3EEDF;display:block;margin-bottom:14px;border-radius:26px;border:4px solid var(--white)}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:900px;width:100%;margin:0 auto;min-height:0}
 .mid>.tag{align-self:flex-start;background:var(--pink);color:var(--green)!important;padding:6px 12px;border-radius:999px;border:3px solid var(--white);transform:rotate(-2deg)}
 .pt{font-weight:900;font-stretch:108%;text-transform:uppercase;overflow-wrap:anywhere;font-size:clamp(28px,7.6vw,64px);line-height:.94;margin:14px 0 8px;letter-spacing:-.01em}
@@ -139,7 +139,7 @@ nav button.on{background:var(--lime);color:var(--green)}
   .bar{height:1.4vh;margin-top:2vh}
   .mid{max-width:none}
   .mid.hasref{display:grid;grid-template-columns:46vw 1fr;gap:0 3vw;align-content:center}
-  .mid.hasref .ref{grid-row:1/span 6;max-height:62vh;height:62vh;margin:0;border-radius:2.4vw;border-width:.4vw}
+  .mid.hasref .ref{grid-row:1/span 6;max-height:62vh;height:auto;aspect-ratio:16/9;align-self:center;margin:0;border-radius:2.4vw;border-width:.4vw}
   .mid>.tag{font-size:1.2vw;padding:.9vh 1.2vw;border-width:.3vw}
   .pt{font-size:4.6vw;margin:2vh 0 1vh}
   .big{font-size:30vh}
@@ -347,7 +347,7 @@ if(typeof document!=='undefined'){(function(){
 const $=s=>document.querySelector(s),KEY='coach_casa_v1',AUD='audio/';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* Referencias animadas por ejercicio: id -> archivo de video. Se llena cuando estén aprobadas. */
-const REF={};
+const REF={gob:'ref/gob.mp4',pbm:'ref/pbm.mp4',rdl:'ref/rdl.mp4'};
 let S={eq:{},w:{db:'20, 25'},goal:'fuerza',focus:'full',mins:45,voice:true,wt:'',log:{},hist:[]};
 EQ.forEach(e=>S.eq[e.k]=true);
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(S,j)}catch(e){}
