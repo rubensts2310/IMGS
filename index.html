@@ -80,6 +80,17 @@ nav button.on{background:var(--lime);color:var(--green)}
 .stat b{display:block;font-weight:900;font-stretch:125%;font-size:40px;line-height:1}
 .stat span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 
+.tl{display:flex;align-items:center;gap:10px}
+#p-ring{width:46px;height:46px;transform:rotate(-90deg);flex:none}
+.rb{fill:none;stroke:var(--deep);stroke-width:6}
+.rf{fill:none;stroke:var(--lime);stroke-width:6;stroke-linecap:round;stroke-dasharray:100.6;stroke-dashoffset:100.6;transition:stroke-dashoffset .6s linear}
+.kc{font-weight:900;font-size:15px;color:var(--cream);margin-top:2px}
+#p-toast{position:absolute;top:calc(74px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--pink);color:var(--green);border:4px solid var(--white);border-radius:999px;padding:10px 20px;font-weight:900;font-stretch:110%;font-size:16px;opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap;z-index:2}
+#p-toast.show{opacity:1}
+.circs{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.circs span{border:2px solid var(--lime);color:var(--cream);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+.stat div:nth-child(3){background:var(--cream)}
+.row .step{border-color:var(--green);color:var(--green);width:46px;height:46px}
 :focus{outline:none}
 :focus-visible{outline:5px solid var(--pink);outline-offset:4px}
 .hero.sm h1{font-size:clamp(34px,9.5vw,74px)}
@@ -141,7 +152,12 @@ nav button.on{background:var(--lime);color:var(--green)}
   #player .inp{width:10vw;font-size:2.2vw}
   .step{width:4.6vw;height:4.6vw;font-size:1.3vw}
   .stat div{border-radius:2.4vw;padding:3vh 2vw;border-width:.35vw}
-  .stat b{font-size:7vw}.stat span{font-size:1.1vw}
+  .stat b{font-size:6vw}.stat span{font-size:1.1vw}
+  #p-ring{width:4vw;height:4vw}.kc{font-size:1.5vw}
+  #p-toast{font-size:1.8vw;padding:1.6vh 2vw;top:12vh;border-width:.35vw}
+  .circs span{font-size:1.15vw;padding:1vh 1.2vw}
+  .row .step{width:3.6vw;height:3.6vw}
+  .mid{overflow:auto}
 }
 </style>
 </head>
@@ -179,11 +195,12 @@ nav button.on{background:var(--lime);color:var(--green)}
 
 <div id="player">
   <div class="top">
-    <div><div class="tag" id="p-step"></div></div>
+    <div class="tl"><svg id="p-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="rb"/><circle cx="20" cy="20" r="16" class="rf" id="p-rf"/></svg><div><div class="tag" id="p-step"></div><div class="kc" id="p-kcal"></div></div></div>
     <div style="display:flex;gap:8px;align-items:center"><button class="x" id="p-snd">Sonido: sí</button><button class="x" id="p-end">Terminar</button></div>
   </div>
   <div class="bar"><i id="p-bar"></i></div>
   <div class="mid" id="p-mid"></div>
+  <div id="p-toast"></div>
   <div class="coach" id="p-coach"></div>
   <div class="acts" id="p-acts"></div>
 </div>
@@ -315,7 +332,15 @@ function suggestFocus(hist){
   const last={};hist.forEach(h=>{if(!last[h.focus]||h.t>last[h.focus])last[h.focus]=h.t});
   return Object.keys(FOCI).sort((a,b)=>(last[a]||0)-(last[b]||0))[0];
 }
-if(typeof module!=='undefined')module.exports={EQ,X,GOALS,FOCI,MINS,generate,swap,suggestFocus,has};
+/* Calorías aproximadas: MET x 3.5 x kg / 200 por minuto (valores MET del Compendium of Physical Activities) */
+function metOf(s,goal){
+  if(s.kind==='timed')return {fuerte:8.5,suave:3.5,calma:2.8,wrow:4.5,wwalk:3.8}[s.v]||3;
+  if(s.ex.g==='cardio')return 8;if(s.ex.g==='core')return 3.8;
+  return goal==='fuerza'?5:goal==='grasa'?6:5.5;
+}
+const MET_REST=1.5;
+function kcal(met,lb,secs){return met*3.5*(lb*0.4536)/200*(secs/60)}
+if(typeof module!=='undefined')module.exports={EQ,X,GOALS,FOCI,MINS,generate,swap,suggestFocus,metOf,kcal,has};
 
 /* ============ APP ============ */
 if(typeof document!=='undefined'){(function(){
@@ -323,7 +348,7 @@ const $=s=>document.querySelector(s),KEY='coach_casa_v1',AUD='audio/';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* Referencias animadas por ejercicio: id -> archivo de video. Se llena cuando estén aprobadas. */
 const REF={};
-let S={eq:{},w:{db:'20, 25'},goal:'fuerza',focus:'full',mins:45,voice:true,log:{},hist:[]};
+let S={eq:{},w:{db:'20, 25'},goal:'fuerza',focus:'full',mins:45,voice:true,wt:'',log:{},hist:[]};
 EQ.forEach(e=>S.eq[e.k]=true);
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -374,9 +399,10 @@ function renderPlan(){
       return `<div class="row"><div class="num">››</div><div class="grow"><b>${fin?'Cierre: 6 intervalos de 30 s fuerte / 30 s suave':esc(s.title)}</b><span>${fin?'6 min':Math.round(s.secs/60)+' min'}</span></div></div>`}
     n++; const l=S.log[s.ex.id];
     return `<div class="row"><div class="num">${String(n).padStart(2,"0")}</div><div class="grow"><b>${esc(s.ex.n)}</b><span>${s.sets} × ${esc(s.reps)} · descanso ${s.rest} s${l?' · última vez '+esc(l.w)+' lb':''}</span></div><button class="icon" data-i="${i}" title="Cambiar ejercicio">↻</button></div>`;
-  }).join('')+`</div><button class="btn wide2" id="go">Empezar</button><button class="btn ghost" id="regen">Otra rutina</button><button class="btn ghost tvonly" id="back">Cambiar opciones</button>`;
+  }).join('')+`</div><div class="row wide2"><div class="grow"><b>Tu peso</b><span>En libras, para estimar las calorías</span></div><button class="step" id="bm">−5</button><input class="inp" id="bw" type="number" inputmode="decimal" placeholder="lb" value="${esc(S.wt||'')}"><button class="step" id="bp">+5</button></div><button class="btn wide2" id="go">Empezar</button><button class="btn ghost" id="regen">Otra rutina</button><button class="btn ghost tvonly" id="back">Cambiar opciones</button>`;
   $('#plan').querySelectorAll('.icon').forEach(b=>b.onclick=()=>{swap(plan,+b.dataset.i,S.eq);renderPlan()});
   $('#go').onclick=startPlayer; $('#regen').onclick=()=>$('#gen').onclick();$('#back').onclick=()=>{plan=null;renderPlan();$('#gen').focus()};
+  const bw=$('#bw'),sw=d=>{bw.value=Math.max(0,(+bw.value||0)+d);S.wt=+bw.value||'';save()};bw.onchange=()=>{S.wt=+bw.value||'';save()};$('#bm').onclick=()=>sw(-5);$('#bp').onclick=()=>sw(5);
   if(kb)$('#go').focus();
 }
 
@@ -391,7 +417,7 @@ function renderEq(){
 function renderHist(){
   if(!S.hist.length){$('#hist').innerHTML='<p class="small">Todavía no hay entrenos. Cuando termines el primero aparece aquí.</p>';return}
   $('#hist').innerHTML=S.hist.slice().reverse().map(h=>{const d=new Date(h.t);
-    return `<div class="row"><div class="grow"><b>${d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'})} · ${esc(FOCI[h.focus].n)}</b><span>${esc(GOALS[h.goal].n)} · ${h.min} min · ${h.sets} series</span></div></div>`}).join('');
+    return `<div class="row"><div class="grow"><b>${d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'short'})} · ${esc(FOCI[h.focus].n)}</b><span>${esc(GOALS[h.goal].n)} · ${h.min} min · ${h.sets} series${h.kcal?' · '+h.kcal+' kcal aprox.':''}</span></div></div>`}).join('');
 }
 
 /* ---- voz y sonidos (clips de ElevenLabs) ---- */
@@ -410,7 +436,7 @@ $('#p-snd').onclick=()=>{S.voice=!S.voice;save();paintSnd();if(!S.voice){clearTi
 /* ---- reproductor ---- */
 let P=null,wl=null;
 async function startPlayer(){
-  P={i:0,set:1,phase:'ready',t:0,t0:Date.now(),sets:0};
+  P={i:0,set:1,phase:'ready',t:0,t0:Date.now(),sets:0,kc:0,cur:0,circ:[],ts:Date.now()};paintK();
   $('#player').classList.add('on');paintSnd();
   P.timer=setInterval(tick,1000);
   enter(true);
@@ -418,8 +444,20 @@ async function startPlayer(){
   try{wl=await navigator.wakeLock.request('screen')}catch(e){}
 }
 const step=()=>plan.steps[P.i];
+/* ---- calorías por círculo ---- */
+let tt=null;
+function toast(t){const el=$('#p-toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),4500)}
+function paintK(){$('#p-kcal').textContent=S.wt&&P?Math.round(P.kc)+' kcal':''}
+function ring(f){$('#p-rf').style.strokeDashoffset=100.6*(1-Math.max(0,Math.min(1,f)))}
+function burn(met,cap){const now=Date.now();if(S.wt)P.cur+=kcal(met,+S.wt,Math.min((now-P.ts)/1000,cap));P.ts=now}
+function closeCircle(s){
+  if(!S.wt){P.cur=0;return}
+  const k=Math.round(P.cur);P.kc+=P.cur;P.cur=0;paintK();if(k<1)return;
+  P.circ.push({n:s.kind==='sets'?s.ex.n:(/^Cierre/.test(s.title)?'Cierre por intervalos':s.title),k});
+  ring(1);toast('Círculo cerrado · +'+k+' kcal');
+}
 function enter(first){
-  const s=step();P.set=1;
+  const s=step();P.set=1;P.ts=Date.now();
   if(s.kind==='timed'){
     P.phase=s.auto?'run':'ready';P.t=s.secs;text(s.note);
     if(s.auto)cue(s.v==='fuerte'?'go':null,s.v);
@@ -427,16 +465,23 @@ function enter(first){
   }else{P.phase='work';text('Sigue '+s.ex.n+': '+s.sets+' series de '+s.reps+'.');if(!first)cue(null,s.ex.id)}
   draw();
 }
-function next(){if(P.i>=plan.steps.length-1)return finish();P.i++;enter()}
+function next(){
+  const s=step(),g=plan.goal;
+  if(s.kind==='timed'&&P.phase==='run')burn(metOf(s,g),s.secs+5);
+  else if(s.kind==='sets'&&P.phase==='work')burn(metOf(s,g),180);
+  const nx=plan.steps[P.i+1];if(!nx||!nx.auto)closeCircle(s);
+  if(P.i>=plan.steps.length-1)return finish();P.i++;enter()
+}
 function mm(t){t=Math.max(0,t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function draw(){
   const s=step(),mid=$('#p-mid'),acts=$('#p-acts');
   $('#p-step').textContent='Paso '+(P.i+1)+' de '+plan.steps.length;
   $('#p-bar').style.width=(P.i/plan.steps.length*100)+'%';
+  ring(s.kind==='timed'?1-P.t/s.secs:(P.set-(P.phase==='work'?1:0))/s.sets);
   if(s.kind==='timed'){
     mid.innerHTML=`<div class="tag">${P.phase==='ready'?'Listo cuando quieras':'En curso'}</div><div class="pt">${esc(s.title)}</div><div class="big" id="clock">${mm(P.t)}</div><div class="cue">${esc(s.note)}</div>`;
     acts.innerHTML=P.phase==='ready'?'<button class="btn lime" id="a1">Empezar</button>':'<button class="btn ghost" id="a1">Saltar</button>';
-    $('#a1').onclick=()=>{if(P.phase==='ready'){P.phase='run';if(s.intro)cue('go','fuerte');else sfx('start');draw()}else next()};
+    $('#a1').onclick=()=>{if(P.phase==='ready'){P.phase='run';P.ts=Date.now();if(s.intro)cue('go','fuerte');else sfx('start');draw()}else next()};
   }else if(P.phase==='work'){
     const l=S.log[s.ex.id],r=REF[s.ex.id];
     mid.classList.toggle('hasref',!!r);
@@ -444,7 +489,7 @@ function draw(){
       (s.ex.bw?'':`<div style="margin-top:18px;display:flex;align-items:center;gap:10px"><button class="step" id="wm">−5</button><input class="inp" id="wt" type="number" inputmode="decimal" placeholder="lb" value="${l?esc(l.w):''}"><button class="step" id="wp">+5</button><span class="cue" style="margin:0">${l?'Última vez: '+esc(l.w)+' lb. Si te salieron todas, sube un poco.':'Elige un peso con el que te sobren 2 repeticiones. Anótalo y lo recuerdo.'}</span></div>`);
     acts.innerHTML='<div class="two"><button class="btn ghost" id="a3">Repetir técnica</button><button class="btn ghost" id="a2">Saltar</button></div><button class="btn lime" id="a1">Serie hecha</button>';
     $('#a1').onclick=()=>{const w=$('#wt');if(w&&w.value){S.log[s.ex.id]={w:w.value,t:Date.now()};save()}
-      P.sets++;P.phase='rest';P.t=s.rest;const more=P.set<s.sets;
+      burn(metOf(s,plan.goal),180);P.sets++;P.phase='rest';P.t=s.rest;const more=P.set<s.sets;
       text(more?'Bien. Descansa '+s.rest+' segundos.':'Ejercicio terminado. Descansa '+s.rest+' segundos.');cue('done',more?'descansa':'exfin');draw()};
     $('#a2').onclick=next;$('#a3').onclick=()=>cue(null,s.ex.id);
     if($('#wt')){const st=d=>{const w=$('#wt');w.value=Math.max(0,(+w.value||0)+d)};$('#wm').onclick=()=>st(-5);$('#wp').onclick=()=>st(5)}
@@ -458,7 +503,7 @@ function draw(){
   if(kb&&$('#a1'))$('#a1').focus();
 }
 function endRest(){
-  const s=step();
+  const s=step();burn(MET_REST,s.rest+60);
   if(P.set<s.sets){P.set++;P.phase='work';const last=P.set===s.sets;
     text('Serie '+P.set+' de '+s.sets+'. '+s.reps+' repeticiones.');cue('go',last?'ultima':'serie');draw()}
   else{sfx('go');next()}
@@ -466,7 +511,7 @@ function endRest(){
 function tick(){
   if(!P)return;const s=step();
   if(s.kind==='timed'&&P.phase==='run'){
-    P.t--;const c=$('#clock');if(c)c.textContent=mm(P.t);
+    P.t--;const c=$('#clock');if(c)c.textContent=mm(P.t);ring(1-P.t/s.secs);
     if(P.t===10&&s.secs>=60)cue(null,'diez');
     if(P.t<=0)next();
   }else if(s.kind==='sets'&&P.phase==='rest'){
@@ -477,14 +522,15 @@ function tick(){
 }
 function finish(){
   clearInterval(P.timer);try{wl&&wl.release()}catch(e){}
+  if(P.cur>0)closeCircle(step());const kc=Math.round(P.kc),circ=P.circ;
   const min=Math.max(1,Math.round((Date.now()-P.t0)/60000));
-  if(P.sets>0||P.i>0){S.hist.push({t:Date.now(),goal:plan.goal,focus:plan.focus,min,sets:P.sets});save()}
+  if(P.sets>0||P.i>0){S.hist.push({t:Date.now(),goal:plan.goal,focus:plan.focus,min,sets:P.sets,kcal:S.wt?kc:0});save()}
   $('#p-step').textContent='Entreno terminado';$('#p-bar').style.width='100%';text('');
-  $('#p-mid').innerHTML=`<div class="tag">Resumen</div><div class="pt">Listo.</div><div class="stat"><div><b>${min}</b><span>minutos</span></div><div><b>${P.sets}</b><span>series</span></div></div>`;
+  $('#p-mid').innerHTML=`<div class="tag">Resumen</div><div class="pt">Listo.</div><div class="stat"><div><b>${min}</b><span>minutos</span></div><div><b>${P.sets}</b><span>series</span></div>${S.wt?`<div><b>${kc}</b><span>kcal aprox.</span></div>`:''}</div>`+(S.wt?`<div class="tag" style="background:none;border:0;padding:0;transform:none;color:var(--lime)!important">Círculos cerrados</div><div class="circs">${circ.map(c=>`<span>${esc(c.n)} · ${c.k} kcal</span>`).join('')}</div><div class="cue">Estimación con valores MET (Compendium of Physical Activities), tu peso y el tiempo real de cada bloque. Es aproximada.</div>`:'<div class="cue">Pon tu peso al armar la rutina para estimar las calorías.</div>');
   $('#p-acts').innerHTML='<button class="btn lime" id="a1">Cerrar</button>';
   $('#a1').onclick=()=>{$('#player').classList.remove('on');plan=null;renderPlan();renderHoy()};
   cue('finish','fin');
-  P=null;
+  P=null;$('#p-kcal').textContent='';$('#p-toast').classList.remove('show');
 }
 $('#p-end').onclick=()=>{if(P)finish();else $('#player').classList.remove('on')};
 
