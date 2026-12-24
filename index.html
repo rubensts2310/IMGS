@@ -91,6 +91,9 @@ nav button.on{background:var(--lime);color:var(--green)}
 .circs span{border:2px solid var(--lime);color:var(--cream);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
 .stat div:nth-child(3){background:var(--cream)}
 .row .step{border-color:var(--green);color:var(--green);width:46px;height:46px}
+.tip{margin-top:14px;background:var(--cream);color:var(--green);border-radius:22px;border:4px solid var(--white);padding:12px 16px;font-family:"Instrument Serif",serif;font-style:italic;font-size:22px;line-height:1.12}
+.tip b{font-family:Archivo,sans-serif;font-style:normal;font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:var(--pink);border-radius:999px;padding:4px 10px;margin-right:10px;vertical-align:middle}
+img.ref{height:auto}
 :focus{outline:none}
 :focus-visible{outline:5px solid var(--pink);outline-offset:4px}
 .hero.sm h1{font-size:clamp(34px,9.5vw,74px)}
@@ -146,6 +149,9 @@ nav button.on{background:var(--lime);color:var(--green)}
   .mid.hasref .sub{font-size:2.5vw}
   .mid.hasref .cue{font-size:1.35vw}
   .mid.hasref #wp+span{display:none}
+  .tip{font-size:2.2vw;padding:1.8vh 1.4vw;border-radius:1.8vw;border-width:.35vw;margin-top:2vh}
+  .tip b{font-size:1vw;padding:.6vh .9vw;margin-right:1vw}
+  .mid.hasref .tip{font-size:1.75vw;padding:1.2vh 1.1vw;margin-top:1.4vh}
   .pt{font-size:4.6vw;margin:2vh 0 1vh}
   .big{font-size:30vh}
   .sub{font-size:3.2vw}
@@ -276,6 +282,8 @@ const X=[
  {id:'jac',n:'Jumping jacks',g:'cardio',eq:[],r:'40 s',bw:1,cue:'Ritmo constante.'},
  {id:'mcl',n:'Escaladores',g:'cardio',eq:[],r:'30 s',bw:1,cue:'Manos bajo los hombros, rodillas al pecho rápido.'}
 ];
+const TIPS={"gob": "Imagina que te sientas entre tus talones, no detrás de ellos.", "sqb": "Imagina que quieres separar el piso con los pies mientras bajas.", "rdl": "Imagina que cierras la puerta del carro con la cadera.", "bul": "Imagina que bajas en un elevador: recto hacia abajo, nunca hacia adelante.", "zan": "Imagina que caminas sobre rieles de tren: cada pie en su riel.", "hip": "Imagina que quieres tocar el techo con la hebilla del cinturón.", "ext": "Imagina que pateas un balón en cámara lenta.", "fem": "Imagina que quieres tocarte el glúteo con el talón.", "stp": "Imagina que el pie de abajo pisa un huevo: no lo aplastes para impulsarte.", "tal": "Imagina que quieres asomarte por encima de una barda.", "sqw": "Imagina que hay una silla atrás y apenas la rozas, sin sentarte.", "pbm": "Imagina que empujas tu cuerpo contra el banco, lejos de las mancuernas.", "pbb": "Imagina que quieres doblar la barra por la mitad con las manos.", "pin": "Imagina que empujas hacia un punto justo arriba de tus ojos.", "pmi": "Imagina que asomas la cabeza por una ventana cuando los brazos llegan arriba.", "lag": "Imagina que empujas el piso lejos de ti, no tu cuerpo hacia arriba.", "ape": "Imagina que abrazas un árbol enorme.", "lat": "Imagina que empujas las paredes hacia los lados con los nudillos.", "trp": "Imagina que tienes los codos atornillados a las costillas.", "frz": "Imagina que tus codos son bisagras: solo se mueve el antebrazo.", "fon": "Imagina que tu espalda baja rozando una pared.", "rem": "Imagina que arrancas una podadora en cámara lenta.", "rez": "Imagina que guardas los codos en los bolsillos de atrás.", "jal": "Imagina que metes los codos en los bolsillos traseros del pantalón.", "rpb": "Imagina que aprietas un lápiz entre los omóplatos.", "fac": "Imagina que presumes los bíceps al final del jalón.", "cuz": "Imagina que tienes la espalda pegada a una pared.", "mar": "Imagina que das un martillazo hacia arriba, en cámara lenta.", "pul": "Imagina que pasas un balón grande por encima de la cabeza.", "sup": "Imagina que te jalan de las manos y de los pies al mismo tiempo.", "pla": "Imagina que te van a dar un golpe en el abdomen: aprieta.", "lpl": "Imagina que estás entre dos vidrios: la cadera ni adelante ni atrás.", "dbg": "Imagina que aplastas una uva con la espalda baja.", "crp": "Imagina que quieres llevar las costillas a la cadera.", "pal": "Imagina que eres una estatua y la polea quiere girarte.", "elp": "Imagina que quieres dejar las huellas de tus pies en el techo.", "rus": "Imagina que tu pecho es un faro: gira la luz, no solo las manos.", "far": "Imagina que llevas un libro sobre la cabeza.", "bal": "Imagina que vas de pie en una tabla de surf: rodillas sueltas.", "swi": "Imagina que lanzas la pesa hacia atrás entre las piernas y la cadera la dispara al frente.", "rsp": "Imagina que saltas hacia atrás con las piernas antes de jalar.", "bur": "Imagina que el piso quema: toca y sal rápido.", "jac": "Imagina que rebotas en un trampolín, suave.", "mcl": "Imagina que corres sobre una pared inclinada."};
+X.forEach(e=>e.tip=TIPS[e.id]);
 const GOALS={
  fuerza:{n:'Fuerza y músculo',c:{sets:4,reps:'6–8',rest:105},a:{sets:3,reps:'10–12',rest:60},fin:false},
  grasa:{n:'Quemar grasa',c:{sets:3,reps:'12–15',rest:45},a:{sets:3,reps:'15',rest:40},fin:true},
@@ -490,7 +498,8 @@ function draw(){
   }else if(P.phase==='work'){
     const l=S.log[s.ex.id],r=REF[s.ex.id];
     mid.classList.toggle('hasref',!!r);
-    mid.innerHTML=(r?`<video class="ref" src="${r}" autoplay loop muted playsinline></video>`:'')+`<div class="tag">Serie ${P.set} de ${s.sets}</div><div class="pt">${esc(s.ex.n)}</div><div class="sub">${esc(s.reps)} repeticiones</div><div class="cue">${esc(s.ex.cue)}</div>`+
+    const tip=s.ex.tip?`<div class="tip"><b>Tip</b>${esc(s.ex.tip)}</div>`:'';
+    mid.innerHTML=(r?(/\.mp4$/.test(r)?`<video class="ref" src="${r}" autoplay loop muted playsinline></video>`:`<img class="ref" src="${r}" alt="">`):'')+`<div class="tag">Serie ${P.set} de ${s.sets}</div><div class="pt">${esc(s.ex.n)}</div><div class="sub">${esc(s.reps)} repeticiones</div><div class="cue">${esc(s.ex.cue)}</div>${tip}`+
       (s.ex.bw?'':`<div style="margin-top:18px;display:flex;align-items:center;gap:10px"><button class="step" id="wm">−5</button><input class="inp" id="wt" type="number" inputmode="decimal" placeholder="lb" value="${l?esc(l.w):''}"><button class="step" id="wp">+5</button><span class="cue" style="margin:0">${l?'Última vez: '+esc(l.w)+' lb. Si te salieron todas, sube un poco.':'Elige un peso con el que te sobren 2 repeticiones. Anótalo y lo recuerdo.'}</span></div>`);
     acts.innerHTML='<div class="two"><button class="btn ghost" id="a3">Repetir técnica</button><button class="btn ghost" id="a2">Saltar</button></div><button class="btn lime" id="a1">Serie hecha</button>';
     $('#a1').onclick=()=>{const w=$('#wt');if(w&&w.value){S.log[s.ex.id]={w:w.value,t:Date.now()};save()}
@@ -500,7 +509,7 @@ function draw(){
     if($('#wt')){const st=d=>{const w=$('#wt');w.value=Math.max(0,(+w.value||0)+d)};$('#wm').onclick=()=>st(-5);$('#wp').onclick=()=>st(5)}
   }else{
     const nx=P.set<s.sets?'Serie '+(P.set+1)+' de '+s.sets+' · '+s.ex.n:(plan.steps[P.i+1]?'Sigue: '+(plan.steps[P.i+1].ex?plan.steps[P.i+1].ex.n:plan.steps[P.i+1].title):'');
-    mid.innerHTML=`<div class="tag">Descanso</div><div class="big" id="clock">${mm(P.t)}</div><div class="sub">${esc(nx)}</div>`;
+    mid.innerHTML=`<div class="tag">Descanso</div><div class="big" id="clock">${mm(P.t)}</div><div class="sub">${esc(nx)}</div>${(e=>e&&e.tip?`<div class="tip"><b>Tip</b>${esc(e.tip)}</div>`:'')(P.set<s.sets?s.ex:(plan.steps[P.i+1]||{}).ex)}`;
     acts.innerHTML='<div class="two"><button class="btn ghost" id="a2">+20 s</button><button class="btn lime" id="a1">Ya estoy listo</button></div>';
     $('#a1').onclick=endRest;$('#a2').onclick=()=>{P.t+=20;$('#clock').textContent=mm(P.t)};
   }
